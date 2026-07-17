@@ -47,12 +47,6 @@ MEDIA_URL = '/media/'
 STATIC_URL = '/static/'
 
 #
-# PostHog
-#
-POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN', '')
-POSTHOG_HOST = os.environ.get('POSTHOG_HOST', 'https://us.i.posthog.com')
-
-#
 # Application definition
 #
 SITE_ID = 1
@@ -154,9 +148,6 @@ MIDDLEWARE = [
     # Django Admin
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
-    # PostHog context middleware (after AuthenticationMiddleware)
-    'posthog.integrations.django.PosthogContextMiddleware',
-
     # Auth proxy middleware
     'wger.core.middleware.AuthProxyHeaderMiddleware',
 
@@ -183,6 +174,9 @@ MIDDLEWARE = [
 
     # Django Axes
     'axes.middleware.AxesMiddleware',  # should be the last one in the list
+
+    # PostHog
+    'posthog.integrations.django.PosthogContextMiddleware',
 ]
 # fmt: off
 
@@ -566,6 +560,13 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 USER_AGENTS_CACHE = 'default'
+
+#
+# PostHog analytics
+#
+POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN', '')
+POSTHOG_HOST = os.environ.get('POSTHOG_HOST', 'https://us.i.posthog.com')
+POSTHOG_DISABLED = os.environ.get('POSTHOG_DISABLED', 'False').lower() == 'true'
 
 #
 # Application specific configuration options

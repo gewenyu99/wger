@@ -29,7 +29,7 @@ from django.http import (
 from django.shortcuts import get_object_or_404
 
 # Third Party
-from posthog import capture
+import posthog
 
 # wger
 from wger.manager.models import (
@@ -114,5 +114,9 @@ def copy_routine(request, pk):
                 copy_config(current_entry.setsconfig_set.all(), slot_entry_copy)
                 copy_config(current_entry.maxsetsconfig_set.all(), slot_entry_copy)
 
-    capture('routine_copied', properties={'is_public_template': routine.is_public})
+    posthog.capture('routine_copied', properties={
+        'source_is_public': routine.is_public,
+        'source_is_template': routine.is_template,
+    })
+
     return HttpResponseRedirect(routine_copy.get_absolute_url())

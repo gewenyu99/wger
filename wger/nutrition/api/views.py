@@ -25,6 +25,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 
 # Third Party
+import posthog
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -252,7 +253,11 @@ class NutritionPlanViewSet(viewsets.ModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        plan = serializer.save(user=self.request.user)
+        posthog.capture('nutrition_plan_created', properties={
+            'goal_energy_kcal': plan.goal_energy,
+            'goal_protein_g': plan.goal_protein,
+        })
 
     @action(detail=True)
     def nutritional_values(self, request, pk):

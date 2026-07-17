@@ -37,9 +37,6 @@ from reportlab.platypus import (
     Spacer,
 )
 
-# Third Party
-from posthog import capture
-
 # wger
 from wger.manager.helpers import render_workout_day
 from wger.manager.models import Routine
@@ -114,7 +111,6 @@ def workout_log(request, pk: int):
 
     # Create the HttpResponse object with the appropriate PDF headers.
     response['Content-Length'] = len(response.content)
-    capture('workout_pdf_exported')
     return response
 
 

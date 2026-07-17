@@ -21,6 +21,7 @@ from django.core.cache import cache
 from django.db.models import Q
 
 # Third Party
+import posthog
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -118,7 +119,11 @@ class RoutineViewSet(viewsets.ModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        routine = serializer.save(user=self.request.user)
+        posthog.capture('routine_created', properties={
+            'is_template': routine.is_template,
+            'is_public': routine.is_public,
+        })
 
     @action(detail=True, url_path='date-sequence-display')
     def date_sequence_display_mode(self, request, pk):
@@ -309,7 +314,11 @@ class WorkoutLogViewSet(WgerOwnerObjectModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        log = serializer.save(user=self.request.user)
+        posthog.capture('workout_log_entry_created', properties={
+            'repetitions': float(log.repetitions) if log.repetitions else None,
+            'weight_unit': str(log.weight_unit) if log.weight_unit else None,
+        })
 
     @staticmethod
     def get_owner_objects():

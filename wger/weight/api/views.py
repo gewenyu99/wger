@@ -16,6 +16,7 @@
 # along with Workout Manager.  If not, see <http://www.gnu.org/licenses/>.
 
 # Third Party
+import posthog
 from rest_framework import viewsets
 
 # wger
@@ -49,4 +50,7 @@ class WeightEntryViewSet(viewsets.ModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        entry = serializer.save(user=self.request.user)
+        posthog.capture('weight_entry_logged', properties={
+            'weight_unit': str(self.request.user.userprofile.weight_unit),
+        })
