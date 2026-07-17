@@ -52,6 +52,7 @@ from wger.manager.api.serializers import (
     WorkoutLogSerializer,
     WorkoutSessionSerializer,
 )
+from wger.config.apps import posthog_client
 from wger.manager.models import (
     Day,
     MaxRepetitionsConfig,
@@ -118,7 +119,15 @@ class RoutineViewSet(viewsets.ModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        routine = serializer.save(user=self.request.user)
+        if posthog_client is not None:
+            posthog_client.capture(
+                'routine_created',
+                properties={
+                    'is_public': routine.is_public,
+                    'is_template': routine.is_template,
+                },
+            )
 
     @action(detail=True, url_path='date-sequence-display')
     def date_sequence_display_mode(self, request, pk):
@@ -275,7 +284,15 @@ class WorkoutSessionViewSet(WgerOwnerObjectModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        session = serializer.save(user=self.request.user)
+        if posthog_client is not None:
+            posthog_client.capture(
+                'workout_session_created',
+                properties={
+                    'has_routine': session.routine_id is not None,
+                    'has_start_time': session.time_start is not None,
+                },
+            )
 
     @staticmethod
     def get_owner_objects():
@@ -309,7 +326,15 @@ class WorkoutLogViewSet(WgerOwnerObjectModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        log = serializer.save(user=self.request.user)
+        if posthog_client is not None:
+            posthog_client.capture(
+                'workout_log_created',
+                properties={
+                    'has_session': log.session_id is not None,
+                    'has_next_log': log.next_log_id is not None,
+                },
+            )
 
     @staticmethod
     def get_owner_objects():

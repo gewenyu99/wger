@@ -14,8 +14,18 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 
+# Standard Library
+import atexit
+
 # Django
 from django.apps import AppConfig
+from django.conf import settings
+
+# Third Party
+from posthog import Posthog
+
+
+posthog_client = None
 
 
 class ConfigConfig(AppConfig):
@@ -23,4 +33,15 @@ class ConfigConfig(AppConfig):
     verbose_name = 'Config'
 
     def ready(self):
+        global posthog_client
+
+        if settings.POSTHOG_PROJECT_TOKEN:
+            posthog_client = Posthog(
+                settings.POSTHOG_PROJECT_TOKEN,
+                host=settings.POSTHOG_HOST,
+                enable_exception_autocapture=True,
+            )
+            atexit.register(posthog_client.shutdown)
+            settings.POSTHOG_MW_CLIENT = posthog_client
+
         import wger.config.signals  # noqa: F401

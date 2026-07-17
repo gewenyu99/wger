@@ -34,6 +34,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 # wger
+from wger.config.apps import posthog_client
 from wger.exercises.api.filtersets import ExerciseFilterSet
 from wger.exercises.api.permissions import CanContributeExercises
 from wger.exercises.api.serializers import (
@@ -92,6 +93,8 @@ class ExerciseViewSet(ModelViewSet):
         Save entry to activity stream
         """
         super().perform_create(serializer)
+        if posthog_client is not None:
+            posthog_client.capture('exercise_created')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.CREATED.value,
@@ -103,6 +106,8 @@ class ExerciseViewSet(ModelViewSet):
         Save entry to activity stream
         """
         super().perform_update(serializer)
+        if posthog_client is not None:
+            posthog_client.capture('exercise_updated')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.UPDATED.value,
@@ -135,6 +140,15 @@ class ExerciseViewSet(ModelViewSet):
             transfer_media=transfer_media,
             transfer_translations=transfer_translations,
         )
+        if posthog_client is not None:
+            posthog_client.capture(
+                'exercise_deleted',
+                properties={
+                    'has_replacement': replacement is not None,
+                    'transfer_media': transfer_media,
+                    'transfer_translations': transfer_translations,
+                },
+            )
 
         if replacement:
             actstream_action.send(

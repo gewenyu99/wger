@@ -53,6 +53,10 @@ SITE_ID = 1
 ROOT_URLCONF = 'wger.urls'
 WSGI_APPLICATION = 'wger.wsgi.application'
 
+# PostHog configuration
+POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN')
+POSTHOG_HOST = os.environ.get('POSTHOG_HOST')
+
 
 # fmt: off
 INSTALLED_APPS = [
@@ -147,6 +151,7 @@ MIDDLEWARE = [
 
     # Django Admin
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'posthog.integrations.django.PosthogContextMiddleware',
 
     # Auth proxy middleware
     'wger.core.middleware.AuthProxyHeaderMiddleware',

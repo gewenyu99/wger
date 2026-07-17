@@ -26,6 +26,7 @@ from django.core.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
 # wger
+from wger.config.apps import posthog_client
 from wger.measurements.api.filtersets import MeasurementEntryFilterSet
 from wger.measurements.api.serializers import (
     CategorySerializer,
@@ -66,7 +67,12 @@ class CategoryViewSet(WgerOwnerObjectModelViewSet):
         """
         Set the owner
         """
-        serializer.save(user=self.request.user)
+        category = serializer.save(user=self.request.user)
+        if posthog_client is not None:
+            posthog_client.capture(
+                'measurement_category_created',
+                properties={'has_unit': bool(category.unit)},
+            )
 
     @staticmethod
     def get_owner_objects():
@@ -103,3 +109,11 @@ class MeasurementViewSet(WgerOwnerObjectModelViewSet):
             return Measurement.objects.none()
 
         return Measurement.objects.filter(category__user=self.request.user)
+
+    def perform_create(self, serializer):
+        measurement = serializer.save()
+        if posthog_client is not None:
+            posthog_client.capture(
+                'measurement_created',
+                properties={'has_date': measurement.date is not None},
+            )
