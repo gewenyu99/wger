@@ -68,6 +68,12 @@ from django.views.generic import (
 )
 
 # Third Party
+from posthog import (
+    capture,
+    identify_context,
+    new_context,
+    tag,
+)
 from allauth.account.mixins import RedirectAuthenticatedUserMixin
 from allauth.account.views import (
     LoginView as AllauthLoginView,
@@ -177,7 +183,11 @@ def delete(request, user_pk=None):
         )
 
     if request.method == 'POST' and form.is_valid():
+        deleted_user_pk = str(user.pk)
         user.delete()
+        with new_context():
+            identify_context(deleted_user_pk)
+            capture('user_account_deleted', properties={'deleted_by_admin': bool(user_pk)})
         messages.success(request, _('Account "{0}" was successfully deleted').format(user.username))
 
         if not user_pk:
@@ -269,9 +279,16 @@ def logout(request):
     Logout the user. For temporary users, delete them.
     """
     user = request.user
-    django_logout(request)
-    if user.is_authenticated and user.userprofile.is_temporary:
-        user.delete()
+    if user.is_authenticated and not user.userprofile.is_temporary:
+        user_pk = str(user.pk)
+        django_logout(request)
+        with new_context():
+            identify_context(user_pk)
+            capture('user_logged_out')
+    else:
+        django_logout(request)
+        if user.is_authenticated and user.userprofile.is_temporary:
+            user.delete()
     return HttpResponseRedirect(reverse('core:user:login'))
 
 
@@ -294,6 +311,15 @@ class WgerSignupView(AllauthSignupView):
             return super(RedirectAuthenticatedUserMixin, self).dispatch(request, *args, **kwargs)
         return super().dispatch(request, *args, **kwargs)
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = self.request.user
+        with new_context():
+            identify_context(str(user.pk))
+            tag('is_staff', user.is_staff)
+            capture('user_signed_up')
+        return response
+
 
 @login_required
 def preferences(request):
@@ -309,6 +335,7 @@ def preferences(request):
 
         if form.is_valid():
             form.save()
+            capture('user_preferences_updated')
             messages.success(request, _('Settings successfully updated'))
             return HttpResponseRedirect(reverse('core:user:preferences'))
 
@@ -803,6 +830,15 @@ class WgerLoginView(AllauthLoginView):
             return redirect(reverse('core:dashboard'))
 
         return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = self.request.user
+        with new_context():
+            identify_context(str(user.pk))
+            tag('is_staff', user.is_staff)
+            capture('user_logged_in')
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

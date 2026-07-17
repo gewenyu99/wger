@@ -40,6 +40,9 @@ from reportlab.platypus import (
     Table,
 )
 
+# Third Party
+from posthog import capture
+
 # wger
 from wger.nutrition.models import (
     Meal,
@@ -99,7 +102,7 @@ def copy(request, pk):
             meal_item_data['order'] = orig_meal_item.order
             MealItem.objects.create(**meal_item_data)
 
-    # Redirect
+    capture('nutrition_plan_copied')
     return HttpResponseRedirect(reverse('nutrition:plan:view', kwargs={'id': plan_copy.id}))
 
 
@@ -320,4 +323,5 @@ def export_pdf(request, id: int):
 
     response['Content-Disposition'] = 'attachment; filename=nutritional-plan.pdf'
     response['Content-Length'] = len(response.content)
+    capture('nutrition_plan_exported')
     return response

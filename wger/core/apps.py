@@ -23,3 +23,11 @@ class CoreConfig(AppConfig):
     def ready(self):
         import wger.core.signals
         import wger.core.checks
+
+        import atexit
+        import posthog
+        from django.conf import settings
+
+        posthog.api_key = settings.POSTHOG_PROJECT_TOKEN
+        posthog.host = settings.POSTHOG_HOST
+        atexit.register(posthog.shutdown)

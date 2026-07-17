@@ -30,6 +30,7 @@ from icalendar import (
     Calendar,
     Event,
 )
+from posthog import capture
 
 # wger
 from wger.manager.models import Routine
@@ -104,4 +105,5 @@ def export(request, pk):
     response = HttpResponse(content_type='text/calendar')
     response.write(calendar.to_ical())
     response['Content-Length'] = len(response.content)
+    capture('routine_ical_exported')
     return response

@@ -47,6 +47,12 @@ MEDIA_URL = '/media/'
 STATIC_URL = '/static/'
 
 #
+# PostHog
+#
+POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN', '')
+POSTHOG_HOST = os.environ.get('POSTHOG_HOST', 'https://us.i.posthog.com')
+
+#
 # Application definition
 #
 SITE_ID = 1
@@ -147,6 +153,9 @@ MIDDLEWARE = [
 
     # Django Admin
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+
+    # PostHog context middleware (after AuthenticationMiddleware)
+    'posthog.integrations.django.PosthogContextMiddleware',
 
     # Auth proxy middleware
     'wger.core.middleware.AuthProxyHeaderMiddleware',
