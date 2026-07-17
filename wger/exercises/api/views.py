@@ -27,6 +27,7 @@ from django.views.decorators.cache import cache_page
 from actstream import action as actstream_action
 from easy_thumbnails.alias import aliases
 from easy_thumbnails.files import get_thumbnailer
+from posthog import capture
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.generics import CreateAPIView
@@ -34,7 +35,6 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 # wger
-from wger.config.apps import posthog_client
 from wger.exercises.api.filtersets import ExerciseFilterSet
 from wger.exercises.api.permissions import CanContributeExercises
 from wger.exercises.api.serializers import (
@@ -93,26 +93,24 @@ class ExerciseViewSet(ModelViewSet):
         Save entry to activity stream
         """
         super().perform_create(serializer)
-        if posthog_client is not None:
-            posthog_client.capture('exercise_created')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        capture('exercise_created')
 
     def perform_update(self, serializer):
         """
         Save entry to activity stream
         """
         super().perform_update(serializer)
-        if posthog_client is not None:
-            posthog_client.capture('exercise_updated')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.UPDATED.value,
             action_object=serializer.instance,
         )
+        capture('exercise_updated')
 
     def perform_destroy(self, instance: Exercise):
         """Manually delete the exercise and set the replacement, if any"""
@@ -140,15 +138,6 @@ class ExerciseViewSet(ModelViewSet):
             transfer_media=transfer_media,
             transfer_translations=transfer_translations,
         )
-        if posthog_client is not None:
-            posthog_client.capture(
-                'exercise_deleted',
-                properties={
-                    'has_replacement': replacement is not None,
-                    'transfer_media': transfer_media,
-                    'transfer_translations': transfer_translations,
-                },
-            )
 
         if replacement:
             actstream_action.send(
@@ -168,6 +157,8 @@ class ExerciseViewSet(ModelViewSet):
                 deleted_repr=deleted_repr,
                 model_type='exercise',
             )
+
+        capture('exercise_deleted', properties={'was_merged': replacement is not None})
 
 
 class ExerciseTranslationViewSet(ModelViewSet):

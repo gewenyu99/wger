@@ -19,6 +19,7 @@
 import logging
 
 # Third Party
+from posthog import capture
 from rest_framework import viewsets
 from rest_framework.parsers import (
     FormParser,
@@ -65,3 +66,4 @@ class GalleryImageViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        capture('gallery_image_uploaded')

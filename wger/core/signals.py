@@ -33,7 +33,6 @@ from django.dispatch import receiver
 from posthog import identify_context
 
 # wger
-from wger.config.apps import posthog_client
 from wger.core.models import (
     UserCache,
     UserProfile,
@@ -78,20 +77,8 @@ post_save.connect(create_user_cache, sender=User)
 
 
 @receiver(user_logged_in)
-def identify_posthog_user_on_login(sender, request, user, **kwargs):
-    """Bind the login request's PostHog context to the authenticated user."""
-    if posthog_client is None:
-        return
-
-    distinct_id = str(user.pk)
-    identify_context(distinct_id)
-    posthog_client.set(
-        distinct_id=distinct_id,
-        properties={
-            'email': user.email,
-            'name': user.get_full_name() or user.get_username(),
-        },
-    )
+def identify_posthog_user(sender, request, user, **kwargs):
+    identify_context(str(user.pk))
 
 
 @receiver(user_logged_out)

@@ -16,6 +16,7 @@
 # along with Workout Manager.  If not, see <http://www.gnu.org/licenses/>.
 
 # Third Party
+from posthog import capture
 from rest_framework import viewsets
 
 # wger
@@ -50,3 +51,4 @@ class WeightEntryViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        capture('weight_entry_created')

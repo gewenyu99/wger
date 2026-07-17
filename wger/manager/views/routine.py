@@ -29,7 +29,6 @@ from django.http import (
 from django.shortcuts import get_object_or_404
 
 # wger
-from wger.config.apps import posthog_client
 from wger.manager.models import (
     AbstractChangeConfig,
     Routine,
@@ -111,11 +110,5 @@ def copy_routine(request, pk):
 
                 copy_config(current_entry.setsconfig_set.all(), slot_entry_copy)
                 copy_config(current_entry.maxsetsconfig_set.all(), slot_entry_copy)
-
-    if posthog_client is not None:
-        posthog_client.capture(
-            'routine_copied',
-            properties={'source_is_public': routine.is_public},
-        )
 
     return HttpResponseRedirect(routine_copy.get_absolute_url())

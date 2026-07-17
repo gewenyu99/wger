@@ -41,7 +41,6 @@ from reportlab.platypus import (
 )
 
 # wger
-from wger.config.apps import posthog_client
 from wger.nutrition.models import (
     Meal,
     MealItem,
@@ -99,12 +98,6 @@ def copy(request, pk):
             # setting manually due to "editable" False
             meal_item_data['order'] = orig_meal_item.order
             MealItem.objects.create(**meal_item_data)
-
-    if posthog_client is not None:
-        posthog_client.capture(
-            'nutrition_plan_copied',
-            properties={'meal_count': orig_meals.count()},
-        )
 
     # Redirect
     return HttpResponseRedirect(reverse('nutrition:plan:view', kwargs={'id': plan_copy.id}))
