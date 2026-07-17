@@ -19,12 +19,18 @@ import datetime
 
 # Django
 from django.contrib.auth.models import User
-from django.contrib.auth.signals import user_logged_out
+from django.contrib.auth.signals import (
+    user_logged_in,
+    user_logged_out,
+)
 from django.db.models.signals import (
     post_save,
     pre_save,
 )
 from django.dispatch import receiver
+
+# Third Party
+import posthog
 
 # wger
 from wger.core.models import (
@@ -68,6 +74,19 @@ def set_user_age(sender, instance, **kwargs):
 
 post_save.connect(create_user_profile, sender=User)
 post_save.connect(create_user_cache, sender=User)
+
+
+@receiver(user_logged_in)
+def track_user_login(sender, request, user, **kwargs):
+    """
+    Track user logins in PostHog.
+    """
+    with posthog.new_context():
+        posthog.identify_context(str(user.pk))
+        posthog.tag('is_temporary', getattr(getattr(user, 'userprofile', None), 'is_temporary', False))
+        posthog.capture('user_logged_in', properties={
+            'is_temporary': getattr(getattr(user, 'userprofile', None), 'is_temporary', False),
+        })
 
 
 @receiver(user_logged_out)

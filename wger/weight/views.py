@@ -28,6 +28,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 # Third Party
+import posthog
 from formtools.preview import FormPreview
 
 # wger
@@ -59,6 +60,11 @@ def export_csv(request):
     # Send the data to the browser
     response['Content-Disposition'] = 'attachment; filename=Weightdata.csv'
     response['Content-Length'] = len(response.content)
+
+    posthog.capture('weight_data_exported', properties={
+        'entry_count': weights.count(),
+    })
+
     return response
 
 

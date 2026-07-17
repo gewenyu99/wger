@@ -174,6 +174,9 @@ MIDDLEWARE = [
 
     # Django Axes
     'axes.middleware.AxesMiddleware',  # should be the last one in the list
+
+    # PostHog
+    'posthog.integrations.django.PosthogContextMiddleware',
 ]
 # fmt: off
 
@@ -557,6 +560,13 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 USER_AGENTS_CACHE = 'default'
+
+#
+# PostHog analytics
+#
+POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN', '')
+POSTHOG_HOST = os.environ.get('POSTHOG_HOST', 'https://us.i.posthog.com')
+POSTHOG_DISABLED = os.environ.get('POSTHOG_DISABLED', 'False').lower() == 'true'
 
 #
 # Application specific configuration options

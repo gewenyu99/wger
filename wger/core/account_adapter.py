@@ -23,6 +23,7 @@ from django.utils import (
 )
 
 # Third Party
+import posthog
 from allauth.account.adapter import DefaultAccountAdapter
 
 # wger
@@ -59,6 +60,12 @@ class WgerAccountAdapter(DefaultAccountAdapter):
 
         if gym_config.default_gym:
             GymUserConfig.objects.get_or_create(gym=gym_config.default_gym, user=user)
+
+        with posthog.new_context():
+            posthog.identify_context(str(user.pk))
+            posthog.capture('user_signed_up', properties={
+                'has_gym': gym_config.default_gym is not None,
+            })
 
         return user
 

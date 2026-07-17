@@ -19,6 +19,9 @@ import logging
 import re
 from urllib.parse import quote
 
+# Third Party
+import posthog
+
 # Django
 from django import forms
 from django.conf import settings
@@ -177,8 +180,16 @@ def delete(request, user_pk=None):
         )
 
     if request.method == 'POST' and form.is_valid():
+        deleted_user_pk = str(user.pk)
+        deleted_by_admin = user_pk is not None
         user.delete()
         messages.success(request, _('Account "{0}" was successfully deleted').format(user.username))
+
+        with posthog.new_context():
+            posthog.identify_context(deleted_user_pk)
+            posthog.capture('account_deleted', properties={
+                'deleted_by_admin': deleted_by_admin,
+            })
 
         if not user_pk:
             django_logout(request)
@@ -269,6 +280,12 @@ def logout(request):
     Logout the user. For temporary users, delete them.
     """
     user = request.user
+    if user.is_authenticated:
+        with posthog.new_context():
+            posthog.identify_context(str(user.pk))
+            posthog.capture('user_logged_out', properties={
+                'is_temporary': getattr(getattr(user, 'userprofile', None), 'is_temporary', False),
+            })
     django_logout(request)
     if user.is_authenticated and user.userprofile.is_temporary:
         user.delete()
