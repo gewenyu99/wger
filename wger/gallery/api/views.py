@@ -19,7 +19,6 @@
 import logging
 
 # Third Party
-from posthog import capture
 from rest_framework import viewsets
 from rest_framework.parsers import (
     FormParser,
@@ -28,6 +27,7 @@ from rest_framework.parsers import (
 from rest_framework.permissions import IsAuthenticated
 
 # wger
+from wger.config import apps as config_apps
 from wger.gallery.api.serializers import ImageSerializer
 from wger.gallery.models import Image
 
@@ -66,4 +66,5 @@ class GalleryImageViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
-        capture('gallery_image_uploaded')
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('gallery_image_uploaded')

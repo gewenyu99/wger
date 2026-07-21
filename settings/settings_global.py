@@ -53,9 +53,6 @@ SITE_ID = 1
 ROOT_URLCONF = 'wger.urls'
 WSGI_APPLICATION = 'wger.wsgi.application'
 
-POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN')
-POSTHOG_HOST = os.environ.get('POSTHOG_HOST')
-
 
 # fmt: off
 INSTALLED_APPS = [

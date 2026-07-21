@@ -27,7 +27,6 @@ from django.views.decorators.cache import cache_page
 from actstream import action as actstream_action
 from easy_thumbnails.alias import aliases
 from easy_thumbnails.files import get_thumbnailer
-from posthog import capture
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.generics import CreateAPIView
@@ -35,6 +34,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 # wger
+from wger.config import apps as config_apps
 from wger.exercises.api.filtersets import ExerciseFilterSet
 from wger.exercises.api.permissions import CanContributeExercises
 from wger.exercises.api.serializers import (
@@ -98,7 +98,8 @@ class ExerciseViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
-        capture('exercise_created')
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_created')
 
     def perform_update(self, serializer):
         """
@@ -110,7 +111,6 @@ class ExerciseViewSet(ModelViewSet):
             verb=StreamVerbs.UPDATED.value,
             action_object=serializer.instance,
         )
-        capture('exercise_updated')
 
     def perform_destroy(self, instance: Exercise):
         """Manually delete the exercise and set the replacement, if any"""
@@ -158,8 +158,6 @@ class ExerciseViewSet(ModelViewSet):
                 model_type='exercise',
             )
 
-        capture('exercise_deleted', properties={'was_merged': replacement is not None})
-
 
 class ExerciseTranslationViewSet(ModelViewSet):
     """
@@ -192,6 +190,8 @@ class ExerciseTranslationViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_translation_created')
 
     def perform_update(self, serializer):
         """
@@ -390,6 +390,8 @@ class ExerciseImageViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_media_uploaded')
 
     def perform_update(self, serializer):
         """
@@ -429,6 +431,8 @@ class ExerciseVideoViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_media_uploaded')
 
     def perform_update(self, serializer):
         """

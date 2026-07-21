@@ -13,3 +13,16 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU Affero General Public License
+
+"""PostHog identity binding for Django login requests."""
+
+# Third Party
+from django.contrib.auth.signals import user_logged_in
+from django.dispatch import receiver
+from posthog import identify_context
+
+
+@receiver(user_logged_in)
+def identify_posthog_user(sender, request, user, **kwargs):
+    """Identify the ambient PostHog context after Django authenticates a user."""
+    identify_context(str(user.pk))

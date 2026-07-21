@@ -19,18 +19,12 @@ import datetime
 
 # Django
 from django.contrib.auth.models import User
-from django.contrib.auth.signals import (
-    user_logged_in,
-    user_logged_out,
-)
+from django.contrib.auth.signals import user_logged_out
 from django.db.models.signals import (
     post_save,
     pre_save,
 )
 from django.dispatch import receiver
-
-# Third Party
-from posthog import identify_context
 
 # wger
 from wger.core.models import (
@@ -74,11 +68,6 @@ def set_user_age(sender, instance, **kwargs):
 
 post_save.connect(create_user_profile, sender=User)
 post_save.connect(create_user_cache, sender=User)
-
-
-@receiver(user_logged_in)
-def identify_posthog_user(sender, request, user, **kwargs):
-    identify_context(str(user.pk))
 
 
 @receiver(user_logged_out)

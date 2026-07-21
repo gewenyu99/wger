@@ -85,6 +85,9 @@ PS_STORAGE_PG_URI = env.str(
     'PS_STORAGE_PG_URI', 'postgres://powersync_storage:powersync_password@db:5432/wger'
 )
 
+POSTHOG_PROJECT_TOKEN = env.str('POSTHOG_PROJECT_TOKEN', '')
+POSTHOG_HOST = env.str('POSTHOG_HOST', '')
+
 # Timezone for this installation. Consult settings_global.py for more information
 TIME_ZONE = env.str('TIME_ZONE', 'Europe/Berlin')
 

@@ -25,12 +25,12 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 
 # Third Party
-from posthog import capture
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 # wger
+from wger.config import apps as config_apps
 from wger.nutrition.api.filtersets import (
     IngredientFilterSet,
     LogItemFilterSet,
@@ -254,10 +254,8 @@ class NutritionPlanViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
-        capture(
-            'nutrition_plan_created',
-            properties={'has_goal_calories': serializer.instance.has_goal_calories},
-        )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('nutrition_plan_created')
 
     @action(detail=True)
     def nutritional_values(self, request, pk):
@@ -344,7 +342,8 @@ class MealViewSet(WgerOwnerObjectModelViewSet):
         Set the order
         """
         serializer.save(order=1)
-        capture('meal_created')
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('meal_created')
 
     @staticmethod
     def get_owner_objects():
@@ -393,7 +392,8 @@ class MealItemViewSet(WgerOwnerObjectModelViewSet):
         Set the order
         """
         serializer.save(order=1)
-        capture('meal_item_created')
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('meal_item_created')
 
     @staticmethod
     def get_owner_objects():
@@ -433,7 +433,8 @@ class LogItemViewSet(WgerOwnerObjectModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save()
-        capture('nutrition_log_item_created')
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('nutrition_log_item_created')
 
     @staticmethod
     def get_owner_objects():
