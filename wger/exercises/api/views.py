@@ -34,6 +34,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 # wger
+from wger.config import apps as config_apps
 from wger.exercises.api.filtersets import ExerciseFilterSet
 from wger.exercises.api.permissions import CanContributeExercises
 from wger.exercises.api.serializers import (
@@ -97,6 +98,8 @@ class ExerciseViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_created')
 
     def perform_update(self, serializer):
         """
@@ -187,6 +190,8 @@ class ExerciseTranslationViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_translation_created')
 
     def perform_update(self, serializer):
         """
@@ -385,6 +390,8 @@ class ExerciseImageViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_media_uploaded')
 
     def perform_update(self, serializer):
         """
@@ -424,6 +431,8 @@ class ExerciseVideoViewSet(ModelViewSet):
             verb=StreamVerbs.CREATED.value,
             action_object=serializer.instance,
         )
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('exercise_media_uploaded')
 
     def perform_update(self, serializer):
         """

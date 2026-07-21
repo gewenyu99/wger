@@ -147,6 +147,7 @@ MIDDLEWARE = [
 
     # Django Admin
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'posthog.integrations.django.PosthogContextMiddleware',
 
     # Auth proxy middleware
     'wger.core.middleware.AuthProxyHeaderMiddleware',

@@ -26,6 +26,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 # wger
+from wger.config import apps as config_apps
 from wger.manager.api.consts import BASE_CONFIG_FILTER_FIELDS
 from wger.manager.api.filtersets import WorkoutLogFilterSet
 from wger.manager.api.permissions import RoutinePermission
@@ -119,6 +120,8 @@ class RoutineViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('routine_created')
 
     @action(detail=True, url_path='date-sequence-display')
     def date_sequence_display_mode(self, request, pk):
@@ -276,6 +279,8 @@ class WorkoutSessionViewSet(WgerOwnerObjectModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('workout_session_created')
 
     @staticmethod
     def get_owner_objects():
@@ -310,6 +315,8 @@ class WorkoutLogViewSet(WgerOwnerObjectModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if config_apps.posthog_client:
+            config_apps.posthog_client.capture('workout_log_created')
 
     @staticmethod
     def get_owner_objects():
