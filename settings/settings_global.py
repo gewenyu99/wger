@@ -39,6 +39,9 @@ For a full list of options, visit:
 BASE_DIR = Path(__file__).resolve().parent.parent / 'wger'
 SITE_ROOT = Path(__file__).resolve().parent.parent / 'wger'
 
+POSTHOG_PROJECT_TOKEN = os.environ.get('POSTHOG_PROJECT_TOKEN', '')
+POSTHOG_HOST = os.environ.get('POSTHOG_HOST', '')
+
 
 # Static and media files (only during development)
 MEDIA_ROOT = BASE_DIR.parent / 'media'
@@ -147,6 +150,7 @@ MIDDLEWARE = [
 
     # Django Admin
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'posthog.integrations.django.PosthogContextMiddleware',
 
     # Auth proxy middleware
     'wger.core.middleware.AuthProxyHeaderMiddleware',

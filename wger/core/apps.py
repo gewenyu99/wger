@@ -12,6 +12,9 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 
+# Standard Library
+import atexit
+
 # Django
 from django.apps import AppConfig
 
@@ -23,3 +26,29 @@ class CoreConfig(AppConfig):
     def ready(self):
         import wger.core.signals
         import wger.core.checks
+
+        from django.conf import settings
+        from posthog import Posthog
+
+        global posthog_client
+        token = getattr(settings, 'POSTHOG_PROJECT_TOKEN', '')
+        host = getattr(settings, 'POSTHOG_HOST', '')
+        if not token or not host:
+            if settings.DEBUG:
+                missing = 'POSTHOG_PROJECT_TOKEN' if not token else 'POSTHOG_HOST'
+                raise RuntimeError(
+                    f'{missing} variable required by PostHog is missing or un-configured, '
+                    f'this causes events to be silently missed. This error stops appearing '
+                    f'once {missing} is configured'
+                )
+            posthog_client = None
+            settings.POSTHOG_MW_CAPTURE_EXCEPTIONS = False
+            return
+
+        posthog_client = Posthog(
+            project_api_key=token,
+            host=host,
+            enable_exception_autocapture=True,
+        )
+        settings.POSTHOG_MW_CLIENT = posthog_client
+        atexit.register(posthog_client.shutdown)

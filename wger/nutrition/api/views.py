@@ -46,6 +46,7 @@ from wger.nutrition.api.serializers import (
     NutritionPlanInfoSerializer,
     NutritionPlanSerializer,
 )
+from wger.core import apps as core_apps
 from wger.nutrition.forms import UnitChooserForm
 from wger.nutrition.models import (
     Image,
@@ -253,6 +254,8 @@ class NutritionPlanViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('nutrition_plan_created')
 
     @action(detail=True)
     def nutritional_values(self, request, pk):
@@ -339,6 +342,8 @@ class MealViewSet(WgerOwnerObjectModelViewSet):
         Set the order
         """
         serializer.save(order=1)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('meal_created')
 
     @staticmethod
     def get_owner_objects():
@@ -387,6 +392,8 @@ class MealItemViewSet(WgerOwnerObjectModelViewSet):
         Set the order
         """
         serializer.save(order=1)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('meal_item_created')
 
     @staticmethod
     def get_owner_objects():
@@ -423,6 +430,11 @@ class LogItemViewSet(WgerOwnerObjectModelViewSet):
             return LogItem.objects.none()
 
         return LogItem.objects.select_related('plan').filter(plan__user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save()
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('nutrition_log_item_created')
 
     @staticmethod
     def get_owner_objects():
