@@ -19,7 +19,10 @@ import datetime
 
 # Django
 from django.contrib.auth.models import User
-from django.contrib.auth.signals import user_logged_out
+from django.contrib.auth.signals import (
+    user_logged_in,
+    user_logged_out,
+)
 from django.db.models.signals import (
     post_save,
     pre_save,
@@ -68,6 +71,25 @@ def set_user_age(sender, instance, **kwargs):
 
 post_save.connect(create_user_profile, sender=User)
 post_save.connect(create_user_cache, sender=User)
+
+
+@receiver(user_logged_in)
+def identify_posthog_user(sender, request, user, **kwargs):
+    """Identify the login request after Django has authenticated its user."""
+    from wger.core.apps import posthog_client
+
+    if posthog_client is None:
+        return
+
+    distinct_id = str(user.pk)
+    posthog_client.identify_context(distinct_id)
+    posthog_client.set(
+        distinct_id=distinct_id,
+        properties={
+            'email': user.email,
+            'username': user.get_username(),
+        },
+    )
 
 
 @receiver(user_logged_out)

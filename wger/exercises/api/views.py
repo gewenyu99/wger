@@ -34,6 +34,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 # wger
+from wger.core import apps as core_apps
 from wger.exercises.api.filtersets import ExerciseFilterSet
 from wger.exercises.api.permissions import CanContributeExercises
 from wger.exercises.api.serializers import (
@@ -92,6 +93,8 @@ class ExerciseViewSet(ModelViewSet):
         Save entry to activity stream
         """
         super().perform_create(serializer)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('exercise_created')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.CREATED.value,
@@ -103,6 +106,8 @@ class ExerciseViewSet(ModelViewSet):
         Save entry to activity stream
         """
         super().perform_update(serializer)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('exercise_updated')
         actstream_action.send(
             self.request.user,
             verb=StreamVerbs.UPDATED.value,

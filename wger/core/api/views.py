@@ -70,6 +70,7 @@ import wger.measurements.powersync  # noqa: F401
 import wger.nutrition.powersync  # noqa: F401
 import wger.weight.powersync  # noqa: F401
 from wger.core.api import powersync
+from wger.core import apps as core_apps
 from wger.core.api.serializers import (
     LanguageCheckSerializer,
     LanguageSerializer,
@@ -146,6 +147,8 @@ class UserProfileViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(request.user.userprofile, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('profile_updated')
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):

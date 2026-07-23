@@ -27,6 +27,7 @@ from rest_framework.parsers import (
 from rest_framework.permissions import IsAuthenticated
 
 # wger
+from wger.core import apps as core_apps
 from wger.gallery.api.serializers import ImageSerializer
 from wger.gallery.models import Image
 
@@ -65,3 +66,5 @@ class GalleryImageViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('gallery_image_uploaded')

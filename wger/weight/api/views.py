@@ -19,6 +19,7 @@
 from rest_framework import viewsets
 
 # wger
+from wger.core import apps as core_apps
 from wger.weight.api.filtersets import WeightEntryFilterSet
 from wger.weight.api.serializers import WeightEntrySerializer
 from wger.weight.models import WeightEntry
@@ -50,3 +51,5 @@ class WeightEntryViewSet(viewsets.ModelViewSet):
         Set the owner
         """
         serializer.save(user=self.request.user)
+        if core_apps.posthog_client:
+            core_apps.posthog_client.capture('weight_entry_created')
